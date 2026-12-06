@@ -13,17 +13,10 @@ class ProductController extends Controller
     // GET /api/products?per_page=12&page=1
     public function index(Request $request): AnonymousResourceCollection
     {
-        $perPage = (int) $request->query('per_page', 12);
-        if ($perPage < 1) {
-            $perPage = 12;
-        } elseif ($perPage > 100) {
-            $perPage = 100;
-        }
-
         $products = Product::active()
             ->with('category')
             ->orderByDesc('id')
-            ->paginate($perPage)
+            ->paginate($this->resolvePerPage($request))
             ->withQueryString();
 
         return ProductResource::collection($products);
@@ -38,5 +31,16 @@ class ProductController extends Controller
             ->get();
 
         return ProductResource::collection($products);
+    }
+
+    // GET /api/products/{identifier} (id hoặc slug)
+    public function show(string $identifier): ProductResource
+    {
+        $product = Product::active()
+            ->with('category')
+            ->where(ctype_digit($identifier) ? 'id' : 'slug', $identifier)
+            ->firstOrFail();
+
+        return new ProductResource($product);
     }
 }

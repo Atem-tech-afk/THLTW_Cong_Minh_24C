@@ -13,8 +13,12 @@ Route::get('/user', function (Request $request) {
 // Mọi route trong file này tự có tiền tố /api
 Route::get('/categories/all', [CategoryController::class, 'all']);
 Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{identifier}', [CategoryController::class, 'show']);
 
+Route::get('/brands/all', [BrandController::class, 'all']);
 Route::get('/brands', [BrandController::class, 'index']);
+Route::get('/brands/{identifier}', [BrandController::class, 'show']);
 
 Route::get('/products/all', [ProductController::class, 'all']);
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{identifier}', [ProductController::class, 'show']);
