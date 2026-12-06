@@ -2,26 +2,48 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
+    // Ép kiểu dữ liệu khi đọc từ CSDL
+    protected function casts(): array
+    {
+        return [
+            'parent_id'  => 'integer',
+            'sort_order' => 'integer',
+            'is_active'  => 'integer',
+        ];
+    }
+
     protected $fillable = [
         'parent_id',
         'name',
         'slug',
         'image',
         'description',
+        'sort_order',
         'is_active',
     ];
 
-    public function parent()
+    // Quan hệ: danh mục con thuộc về một danh mục cha
+    public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
 
-    public function children()
+    // Quan hệ: một danh mục có nhiều danh mục con
+    public function children(): HasMany
     {
         return $this->hasMany(Category::class, 'parent_id');
+    }
+
+    // Scope: Category::active() -> lọc is_active = 1
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('is_active', 1);
     }
 }
