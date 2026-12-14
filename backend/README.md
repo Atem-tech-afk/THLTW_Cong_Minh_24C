@@ -57,3 +57,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## API Pagination
+
+Các endpoint danh sách (`/api/products`, `/api/categories`, `/api/brands`, `/api/admin/categories`, `/api/admin/brands`) hỗ trợ phân trang qua query parameters `page` và `per_page` (mặc định `12`, tối đa `100`).
