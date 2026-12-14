@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -28,4 +29,5 @@ Route::get('/products/{identifier}', [ProductController::class, 'show']);
 Route::prefix('admin')->group(function () {
     Route::apiResource('categories', AdminCategoryController::class);
     Route::apiResource('brands', AdminBrandController::class);
+    Route::apiResource('products', AdminProductController::class);
 });

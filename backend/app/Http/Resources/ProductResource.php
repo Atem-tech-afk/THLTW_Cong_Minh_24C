@@ -22,6 +22,9 @@ class ProductResource extends JsonResource
             'price'             => $this->price,
             'sale_price'        => $this->sale_price,
             'is_featured'       => $this->is_featured,
+            'is_active'         => $this->is_active,
+            'created_at'        => $this->created_at,
+            'updated_at'        => $this->updated_at,
         ];
     }
 }
