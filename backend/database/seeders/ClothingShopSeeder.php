@@ -13,67 +13,109 @@ class ClothingShopSeeder extends Seeder
         $now = now();
 
         // Users
-        $adminId = DB::table('users')->insertGetId([
-            'name'       => 'Admin',
-            'email'      => 'admin@example.com',
-            'password'   => Hash::make('12345678'),
-            'phone'      => '0900000000',
-            'role'       => 'admin',
-            'is_active'  => true,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        DB::table('users')->updateOrInsert(
+            ['email' => 'admin@example.com'],
+            [
+                'name'       => 'Admin',
+                'password'   => Hash::make('12345678'),
+                'phone'      => '0900000000',
+                'role'       => 'admin',
+                'is_active'  => true,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]
+        );
+        $adminId = DB::table('users')->where('email', 'admin@example.com')->value('id');
 
-        $customerId = DB::table('users')->insertGetId([
-            'name'       => 'Trần Thị B',
-            'email'      => 'customer@example.com',
-            'password'   => Hash::make('12345678'),
-            'phone'      => '0987654321',
-            'address'    => '123 Nguyễn Huệ, Quận 1, TP.HCM',
-            'role'       => 'customer',
-            'is_active'  => true,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        DB::table('users')->updateOrInsert(
+            ['email' => 'customer@example.com'],
+            [
+                'name'       => 'Trần Thị B',
+                'password'   => Hash::make('12345678'),
+                'phone'      => '0987654321',
+                'address'    => '123 Nguyễn Huệ, Quận 1, TP.HCM',
+                'role'       => 'customer',
+                'is_active'  => true,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]
+        );
+        $customerId = DB::table('users')->where('email', 'customer@example.com')->value('id');
 
         // Categories (2 cấp: cha -> con)
         $parents = [
-            ['name' => 'Thời trang nam', 'slug' => 'thoi-trang-nam'],
-            ['name' => 'Thời trang nữ',  'slug' => 'thoi-trang-nu'],
-            ['name' => 'Phụ kiện',       'slug' => 'phu-kien'],
+            ['name' => 'Thời trang nam', 'slug' => 'thoi-trang-nam', 'sort_order' => 1],
+            ['name' => 'Thời trang nữ',  'slug' => 'thoi-trang-nu',  'sort_order' => 2],
+            ['name' => 'Phụ kiện',       'slug' => 'phu-kien',       'sort_order' => 3],
         ];
         foreach ($parents as $p) {
-            DB::table('categories')->insert($p + [
-                'parent_id'   => null,
-                'description' => 'Danh mục ' . $p['name'],
-                'is_active'   => true,
-                'created_at'  => $now,
-                'updated_at'  => $now,
-            ]);
+            DB::table('categories')->updateOrInsert(
+                ['slug' => $p['slug']],
+                [
+                    'name'        => $p['name'],
+                    'parent_id'   => null,
+                    'description' => 'Danh mục ' . $p['name'],
+                    'sort_order'  => $p['sort_order'],
+                    'is_active'   => true,
+                    'deleted_at'  => null,
+                    'created_at'  => $now,
+                    'updated_at'  => $now,
+                ]
+            );
         }
         $parentIds = DB::table('categories')->whereNull('parent_id')->pluck('id', 'slug');
 
         $children = [
-            ['parent' => 'thoi-trang-nam', 'name' => 'Áo thun nam',   'slug' => 'ao-thun-nam'],
-            ['parent' => 'thoi-trang-nam', 'name' => 'Áo sơ mi nam',  'slug' => 'ao-so-mi-nam'],
-            ['parent' => 'thoi-trang-nam', 'name' => 'Quần jean nam', 'slug' => 'quan-jean-nam'],
-            ['parent' => 'thoi-trang-nu',  'name' => 'Váy đầm',       'slug' => 'vay-dam'],
-            ['parent' => 'thoi-trang-nu',  'name' => 'Áo kiểu nữ',    'slug' => 'ao-kieu-nu'],
-            ['parent' => 'phu-kien',       'name' => 'Mũ nón',        'slug' => 'mu-non'],
-            ['parent' => 'phu-kien',       'name' => 'Túi xách',      'slug' => 'tui-xach'],
+            ['parent' => 'thoi-trang-nam', 'name' => 'Áo thun nam',   'slug' => 'ao-thun-nam',   'sort_order' => 1],
+            ['parent' => 'thoi-trang-nam', 'name' => 'Áo sơ mi nam',  'slug' => 'ao-so-mi-nam',  'sort_order' => 2],
+            ['parent' => 'thoi-trang-nam', 'name' => 'Quần jean nam', 'slug' => 'quan-jean-nam', 'sort_order' => 3],
+            ['parent' => 'thoi-trang-nu',  'name' => 'Váy đầm',       'slug' => 'vay-dam',       'sort_order' => 1],
+            ['parent' => 'thoi-trang-nu',  'name' => 'Áo kiểu nữ',    'slug' => 'ao-kieu-nu',    'sort_order' => 2],
+            ['parent' => 'phu-kien',       'name' => 'Mũ nón',        'slug' => 'mu-non',        'sort_order' => 1],
+            ['parent' => 'phu-kien',       'name' => 'Túi xách',      'slug' => 'tui-xach',      'sort_order' => 2],
         ];
         foreach ($children as $c) {
-            DB::table('categories')->insert([
-                'parent_id'   => $parentIds[$c['parent']],
-                'name'        => $c['name'],
-                'slug'        => $c['slug'],
-                'description' => 'Danh mục ' . $c['name'],
-                'is_active'   => true,
-                'created_at'  => $now,
-                'updated_at'  => $now,
-            ]);
+            DB::table('categories')->updateOrInsert(
+                ['slug' => $c['slug']],
+                [
+                    'parent_id'   => $parentIds[$c['parent']],
+                    'name'        => $c['name'],
+                    'description' => 'Danh mục ' . $c['name'],
+                    'sort_order'  => $c['sort_order'],
+                    'is_active'   => true,
+                    'deleted_at'  => null,
+                    'created_at'  => $now,
+                    'updated_at'  => $now,
+                ]
+            );
         }
         $cat = DB::table('categories')->pluck('id', 'slug');
+
+        // Brands
+        $brands = [
+            ['name' => 'Nike',     'slug' => 'nike',     'logo' => 'brands/nike.png',     'description' => 'Thương hiệu thời trang và dụng cụ thể thao hàng đầu thế giới.', 'sort_order' => 1],
+            ['name' => 'Adidas',   'slug' => 'adidas',   'logo' => 'brands/adidas.png',   'description' => 'Thương hiệu thời trang thể thao nổi tiếng đến từ Đức.',            'sort_order' => 2],
+            ['name' => 'Uniqlo',   'slug' => 'uniqlo',   'logo' => 'brands/uniqlo.png',   'description' => 'Thương hiệu thời trang tối giản, chất lượng cao đến từ Nhật Bản.', 'sort_order' => 3],
+            ['name' => 'Zara',     'slug' => 'zara',     'logo' => 'brands/zara.png',     'description' => 'Thương hiệu thời trang nhanh phong cách hiện đại từ Tây Ban Nha.', 'sort_order' => 4],
+            ['name' => 'H&M',      'slug' => 'hm',       'logo' => 'brands/hm.png',       'description' => 'Thương hiệu thời trang đa dạng phong cách đến từ Thụy Điển.',      'sort_order' => 5],
+            ['name' => "Levi's",   'slug' => 'levis',    'logo' => 'brands/levis.png',    'description' => 'Thương hiệu đồ denim và quần jean kinh điển của Mỹ.',              'sort_order' => 6],
+            ['name' => 'Coolmate', 'slug' => 'coolmate', 'logo' => 'brands/coolmate.png', 'description' => 'Thương hiệu thời trang nam cơ bản, tiện lợi tại Việt Nam.',       'sort_order' => 7],
+            ['name' => 'Routine',  'slug' => 'routine',  'logo' => 'brands/routine.png',  'description' => 'Thương hiệu thời trang thiết kế trẻ trung, thanh lịch tại Việt Nam.', 'sort_order' => 8],
+        ];
+        foreach ($brands as $b) {
+            DB::table('brands')->updateOrInsert(
+                ['slug' => $b['slug']],
+                [
+                    'name'        => $b['name'],
+                    'logo'        => $b['logo'],
+                    'description' => $b['description'],
+                    'sort_order'  => $b['sort_order'],
+                    'is_active'   => true,
+                    'created_at'  => $now,
+                    'updated_at'  => $now,
+                ]
+            );
+        }
 
         // Products
         $products = [
@@ -85,52 +127,70 @@ class ClothingShopSeeder extends Seeder
             ['category_id' => $cat['mu-non'],        'name' => 'Mũ lưỡi trai basic',     'slug' => 'mu-luoi-trai-basic',     'sku' => 'MU001', 'price' => 120000, 'sale_price' => 99000,  'is_featured' => false],
         ];
         foreach ($products as $p) {
-            $id = DB::table('products')->insertGetId($p + [
-                'thumbnail'         => 'products/' . $p['slug'] . '.jpg',
-                'short_description' => 'Chất liệu thoáng mát, form chuẩn.',
-                'description'       => 'Mô tả chi tiết cho sản phẩm ' . $p['name'] . '.',
-                'is_active'         => true,
-                'created_at'        => $now,
-                'updated_at'        => $now,
-            ]);
+            DB::table('products')->updateOrInsert(
+                ['slug' => $p['slug']],
+                [
+                    'category_id'       => $p['category_id'],
+                    'name'              => $p['name'],
+                    'sku'               => $p['sku'],
+                    'price'             => $p['price'],
+                    'sale_price'        => $p['sale_price'],
+                    'is_featured'       => $p['is_featured'],
+                    'thumbnail'         => 'products/' . $p['slug'] . '.jpg',
+                    'short_description' => 'Chất liệu thoáng mát, form chuẩn.',
+                    'description'       => 'Mô tả chi tiết cho sản phẩm ' . $p['name'] . '.',
+                    'is_active'         => true,
+                    'created_at'        => $now,
+                    'updated_at'        => $now,
+                ]
+            );
+            $id = DB::table('products')->where('slug', $p['slug'])->value('id');
 
             // Product images
             for ($i = 1; $i <= 2; $i++) {
-                DB::table('product_images')->insert([
-                    'product_id' => $id,
-                    'image_path' => "products/{$p['slug']}-{$i}.jpg",
-                    'is_primary' => $i === 1,
-                    'sort_order' => $i,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
+                $imagePath = "products/{$p['slug']}-{$i}.jpg";
+                DB::table('product_images')->updateOrInsert(
+                    ['product_id' => $id, 'image_path' => $imagePath],
+                    [
+                        'is_primary' => $i === 1,
+                        'sort_order' => $i,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]
+                );
             }
 
             // Variants + stocks
             foreach (['S', 'M', 'L', 'XL'] as $size) {
                 foreach (['Đen', 'Trắng'] as $color) {
-                    $variantId = DB::table('product_variants')->insertGetId([
-                        'product_id' => $id,
-                        'sku'        => $p['sku'] . '-' . $size . '-' . ($color === 'Đen' ? 'BK' : 'WH'),
-                        'size'       => $size,
-                        'color'      => $color,
-                        'is_active'  => true,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
+                    $variantSku = $p['sku'] . '-' . $size . '-' . ($color === 'Đen' ? 'BK' : 'WH');
+                    DB::table('product_variants')->updateOrInsert(
+                        ['sku' => $variantSku],
+                        [
+                            'product_id' => $id,
+                            'size'       => $size,
+                            'color'      => $color,
+                            'is_active'  => true,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]
+                    );
+                    $variantId = DB::table('product_variants')->where('sku', $variantSku)->value('id');
 
-                    DB::table('stocks')->insert([
-                        'product_variant_id' => $variantId,
-                        'quantity'           => rand(10, 50),
-                        'created_at'         => $now,
-                        'updated_at'         => $now,
-                    ]);
+                    if (! DB::table('stocks')->where('product_variant_id', $variantId)->exists()) {
+                        DB::table('stocks')->insert([
+                            'product_variant_id' => $variantId,
+                            'quantity'           => rand(10, 50),
+                            'created_at'         => $now,
+                            'updated_at'         => $now,
+                        ]);
+                    }
                 }
             }
         }
 
         // Posts
-        DB::table('posts')->insert([
+        $posts = [
             [
                 'user_id'      => $adminId,
                 'title'        => 'Xu hướng thời trang 2026',
@@ -139,8 +199,6 @@ class ClothingShopSeeder extends Seeder
                 'content'      => 'Nội dung bài viết về xu hướng thời trang...',
                 'is_published' => true,
                 'published_at' => $now,
-                'created_at'   => $now,
-                'updated_at'   => $now,
             ],
             [
                 'user_id'      => $adminId,
@@ -150,62 +208,77 @@ class ClothingShopSeeder extends Seeder
                 'content'      => 'Nội dung bài viết về cách phối đồ...',
                 'is_published' => true,
                 'published_at' => $now,
-                'created_at'   => $now,
-                'updated_at'   => $now,
             ],
-        ]);
+        ];
+        foreach ($posts as $post) {
+            DB::table('posts')->updateOrInsert(
+                ['slug' => $post['slug']],
+                $post + ['created_at' => $now, 'updated_at' => $now]
+            );
+        }
 
         // Pages
-        DB::table('pages')->insert([
-            ['title' => 'Giới thiệu',            'slug' => 'gioi-thieu',            'content' => 'Nội dung trang giới thiệu cửa hàng.', 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
-            ['title' => 'Chính sách đổi trả',    'slug' => 'chinh-sach-doi-tra',    'content' => 'Đổi trả trong vòng 7 ngày.',          'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
-            ['title' => 'Chính sách vận chuyển', 'slug' => 'chinh-sach-van-chuyen', 'content' => 'Giao hàng toàn quốc 2-5 ngày.',      'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
-        ]);
+        $pages = [
+            ['title' => 'Giới thiệu',            'slug' => 'gioi-thieu',            'content' => 'Nội dung trang giới thiệu cửa hàng.'],
+            ['title' => 'Chính sách đổi trả',    'slug' => 'chinh-sach-doi-tra',    'content' => 'Đổi trả trong vòng 7 ngày.'],
+            ['title' => 'Chính sách vận chuyển', 'slug' => 'chinh-sach-van-chuyen', 'content' => 'Giao hàng toàn quốc 2-5 ngày.'],
+        ];
+        foreach ($pages as $page) {
+            DB::table('pages')->updateOrInsert(
+                ['slug' => $page['slug']],
+                $page + ['is_active' => true, 'created_at' => $now, 'updated_at' => $now]
+            );
+        }
 
         // Contacts
-        DB::table('contacts')->insert([
-            'name'       => 'Nguyễn Văn A',
-            'email'      => 'vana@example.com',
-            'phone'      => '0901234567',
-            'subject'    => 'Hỏi về size áo',
-            'message'    => 'Shop tư vấn giúp mình size áo cho người cao 1m70, nặng 65kg.',
-            'is_read'    => false,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        if (! DB::table('contacts')->where('email', 'vana@example.com')->where('subject', 'Hỏi về size áo')->exists()) {
+            DB::table('contacts')->insert([
+                'name'       => 'Nguyễn Văn A',
+                'email'      => 'vana@example.com',
+                'phone'      => '0901234567',
+                'subject'    => 'Hỏi về size áo',
+                'message'    => 'Shop tư vấn giúp mình size áo cho người cao 1m70, nặng 65kg.',
+                'is_read'    => false,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
 
         // Order mẫu
-        $variant = DB::table('product_variants')->first();
-        $product = DB::table('products')->where('id', $variant->product_id)->first();
-        $price   = $product->sale_price ?? $product->price;
+        $orderCode = 'DH' . $now->format('Ymd') . '001';
+        if (! DB::table('orders')->where('order_code', $orderCode)->exists()) {
+            $variant = DB::table('product_variants')->first();
+            $product = DB::table('products')->where('id', $variant->product_id)->first();
+            $price   = $product->sale_price ?? $product->price;
 
-        $orderId = DB::table('orders')->insertGetId([
-            'user_id'        => $customerId,
-            'order_code'     => 'DH' . $now->format('Ymd') . '001',
-            'customer_name'  => 'Trần Thị B',
-            'phone'          => '0987654321',
-            'email'          => 'customer@example.com',
-            'address'        => '123 Nguyễn Huệ, Quận 1, TP.HCM',
-            'shipping_fee'   => 30000,
-            'total_amount'   => ($price * 2) + 30000,
-            'payment_method' => 'cod',
-            'payment_status' => 'unpaid',
-            'status'         => 'pending',
-            'created_at'     => $now,
-            'updated_at'     => $now,
-        ]);
+            $orderId = DB::table('orders')->insertGetId([
+                'user_id'        => $customerId,
+                'order_code'     => $orderCode,
+                'customer_name'  => 'Trần Thị B',
+                'phone'          => '0987654321',
+                'email'          => 'customer@example.com',
+                'address'        => '123 Nguyễn Huệ, Quận 1, TP.HCM',
+                'shipping_fee'   => 30000,
+                'total_amount'   => ($price * 2) + 30000,
+                'payment_method' => 'cod',
+                'payment_status' => 'unpaid',
+                'status'         => 'pending',
+                'created_at'     => $now,
+                'updated_at'     => $now,
+            ]);
 
-        DB::table('order_details')->insert([
-            'order_id'           => $orderId,
-            'product_id'         => $product->id,
-            'product_variant_id' => $variant->id,
-            'product_name'       => $product->name,
-            'size'               => $variant->size,
-            'color'              => $variant->color,
-            'price'              => $price,
-            'quantity'           => 2,
-            'created_at'         => $now,
-            'updated_at'         => $now,
-        ]);
+            DB::table('order_details')->insert([
+                'order_id'           => $orderId,
+                'product_id'         => $product->id,
+                'product_variant_id' => $variant->id,
+                'product_name'       => $product->name,
+                'size'               => $variant->size,
+                'color'              => $variant->color,
+                'price'              => $price,
+                'quantity'           => 2,
+                'created_at'         => $now,
+                'updated_at'         => $now,
+            ]);
+        }
     }
 }

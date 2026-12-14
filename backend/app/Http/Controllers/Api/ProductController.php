@@ -39,4 +39,15 @@ class ProductController extends Controller
 
         return ProductResource::collection($products);
     }
+
+    // GET /api/products/{identifier} (id hoặc slug)
+    public function show(string $identifier): ProductResource
+    {
+        $product = Product::active()
+            ->with('category')
+            ->where(ctype_digit($identifier) ? 'id' : 'slug', $identifier)
+            ->firstOrFail();
+
+        return new ProductResource($product);
+    }
 }
