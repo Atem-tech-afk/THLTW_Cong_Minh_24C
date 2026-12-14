@@ -13,9 +13,16 @@ class BrandController extends Controller
     // GET /api/brands?per_page=12&page=1
     public function index(Request $request): AnonymousResourceCollection
     {
+        $perPage = (int) $request->query('per_page', 12);
+        if ($perPage < 1) {
+            $perPage = 12;
+        } elseif ($perPage > 100) {
+            $perPage = 100;
+        }
+
         $brands = Brand::active()
             ->orderBy('sort_order')
-            ->paginate($this->resolvePerPage($request))
+            ->paginate($perPage)
             ->withQueryString();
 
         return BrandResource::collection($brands);

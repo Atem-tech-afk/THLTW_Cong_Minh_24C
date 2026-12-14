@@ -13,10 +13,17 @@ class ProductController extends Controller
     // GET /api/products?per_page=12&page=1
     public function index(Request $request): AnonymousResourceCollection
     {
+        $perPage = (int) $request->query('per_page', 12);
+        if ($perPage < 1) {
+            $perPage = 12;
+        } elseif ($perPage > 100) {
+            $perPage = 100;
+        }
+
         $products = Product::active()
             ->with('category')
             ->orderByDesc('id')
-            ->paginate($this->resolvePerPage($request))
+            ->paginate($perPage)
             ->withQueryString();
 
         return ProductResource::collection($products);
