@@ -24,7 +24,6 @@ Route::get('/brands/{identifier}', [BrandController::class, 'show']);
 Route::get('/products/all', [ProductController::class, 'all']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{identifier}', [ProductController::class, 'show']);
-
 //Admin
 Route::prefix('admin')->group(function () {
     Route::apiResource('categories', AdminCategoryController::class);

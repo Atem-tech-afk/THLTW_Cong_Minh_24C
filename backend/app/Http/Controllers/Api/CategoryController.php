@@ -14,19 +14,12 @@ class CategoryController extends Controller
     // GET /api/categories?per_page=12&page=1
     public function index(Request $request): AnonymousResourceCollection
     {
-        $perPage = (int) $request->query('per_page', 12);
-        if ($perPage < 1) {
-            $perPage = 12;
-        } elseif ($perPage > 100) {
-            $perPage = 100;
-        }
-
         $categories = Category::active()        // (1) scope của Model
             ->whereNull('parent_id')            // (2) danh mục gốc
             ->with(['children' => fn($q) => $q->active()->orderBy('sort_order')->orderBy('id')])  // (1)
             ->orderBy('sort_order')             // (2) sắp xếp
             ->orderBy('id')
-            ->paginate($perPage)
+            ->paginate($this->resolvePerPage($request))
             ->withQueryString();
 
         return CategoryResource::collection($categories);
@@ -53,5 +46,4 @@ class CategoryController extends Controller
 
         return new CategoryResource($category);
     }
-
 }
