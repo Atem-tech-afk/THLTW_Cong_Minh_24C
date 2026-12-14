@@ -16,6 +16,9 @@ class BrandResource extends JsonResource
             'logo'        => $this->logo,
             'description' => $this->description,
             'sort_order'  => $this->sort_order,
+            'is_active'   => $this->is_active,
+            'created_at'  => $this->created_at,
+            'updated_at'  => $this->updated_at,
         ];
     }
 }
