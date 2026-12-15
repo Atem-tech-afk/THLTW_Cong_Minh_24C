@@ -27,7 +27,17 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{identifier}', [ProductController::class, 'show']);
 //Admin
 Route::prefix('admin')->group(function () {
+    Route::get('categories/trashed', [AdminCategoryController::class, 'trashed']);
+    Route::post('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
+    Route::delete('categories/{id}/force', [AdminCategoryController::class, 'forceDelete']);
     Route::apiResource('categories', AdminCategoryController::class);
+
+
+    Route::get('brands/trashed', [AdminBrandController::class, 'trashed']);
+    Route::post('brands/{id}/restore', [AdminBrandController::class, 'restore']);
+    Route::delete('brands/{id}/force', [AdminBrandController::class, 'forceDelete']);
     Route::apiResource('brands', AdminBrandController::class);
+
+    
     Route::apiResource('products', AdminProductController::class);
 });

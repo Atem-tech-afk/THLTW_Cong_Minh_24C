@@ -98,4 +98,46 @@ class BrandController extends Controller
 
         return response()->json(['message' => 'Thương hiệu đã được xóa thành công.']);
     }
+
+    // GET /api/admin/brands/trashed
+    public function trashed(Request $request): AnonymousResourceCollection
+    {
+        $perPage = (int) $request->query('per_page', 12);
+        if ($perPage < 1) {
+            $perPage = 12;
+        } elseif ($perPage > 100) {
+            $perPage = 100;
+        }
+
+        $brands = Brand::onlyTrashed()
+            ->orderByDesc('deleted_at')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return BrandResource::collection($brands);
+    }
+
+    // POST /api/admin/brands/{id}/restore
+    public function restore(int $id): BrandResource
+    {
+        $brand = Brand::onlyTrashed()->findOrFail($id);
+        $brand->restore();
+
+        return (new BrandResource($brand))
+            ->additional(['message' => 'Khôi phục thương hiệu thành công.']);
+    }
+
+    // DELETE /api/admin/brands/{id}/force
+    public function forceDelete(int $id): JsonResponse
+    {
+        $brand = Brand::onlyTrashed()->findOrFail($id);
+
+        if (Schema::hasColumn('products', 'brand_id') && DB::table('products')->where('brand_id', $brand->id)->exists()) {
+            return response()->json(['message' => 'Không thể xóa vĩnh viễn thương hiệu vì nó có sản phẩm liên quan.'], 422);
+        }
+
+        $brand->forceDelete();
+
+        return response()->json(['message' => 'Thương hiệu đã được xóa vĩnh viễn.']);
+    }
 }
