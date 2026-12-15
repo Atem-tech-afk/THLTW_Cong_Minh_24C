@@ -39,5 +39,8 @@ Route::prefix('admin')->group(function () {
     Route::apiResource('brands', AdminBrandController::class);
 
     
+    Route::get('products/trashed', [AdminProductController::class, 'trashed']);
+    Route::post('products/{id}/restore', [AdminProductController::class, 'restore']);
+    Route::delete('products/{id}/force', [AdminProductController::class, 'forceDelete']);
     Route::apiResource('products', AdminProductController::class);
 });

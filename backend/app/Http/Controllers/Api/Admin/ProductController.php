@@ -108,4 +108,47 @@ class ProductController extends Controller
 
         return response()->json(['message' => 'Sản phẩm đã được xóa thành công.']);
     }
+
+    // GET /api/admin/products/trashed
+    public function trashed(Request $request): AnonymousResourceCollection
+    {
+        $perPage = (int) $request->query('per_page', 12);
+        if ($perPage < 1) {
+            $perPage = 12;
+        } elseif ($perPage > 100) {
+            $perPage = 100;
+        }
+
+        $products = Product::onlyTrashed()
+            ->with('category')
+            ->orderByDesc('deleted_at')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return ProductResource::collection($products);
+    }
+
+    // POST /api/admin/products/{id}/restore
+    public function restore(int $id): ProductResource
+    {
+        $product = Product::onlyTrashed()->findOrFail($id);
+        $product->restore();
+
+        return (new ProductResource($product->load('category')))
+            ->additional(['message' => 'Khôi phục sản phẩm thành công.']);
+    }
+
+    // DELETE /api/admin/products/{id}/force
+    public function forceDelete(int $id): JsonResponse
+    {
+        $product = Product::onlyTrashed()->findOrFail($id);
+
+        if (Schema::hasTable('order_details') && DB::table('order_details')->where('product_id', $product->id)->exists()) {
+            return response()->json(['message' => 'Không thể xóa vĩnh viễn sản phẩm vì đã có đơn hàng liên quan.'], 422);
+        }
+
+        $product->forceDelete();
+
+        return response()->json(['message' => 'Sản phẩm đã được xóa vĩnh viễn.']);
+    }
 }
