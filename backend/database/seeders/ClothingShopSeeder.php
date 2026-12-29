@@ -8,11 +8,12 @@ use Illuminate\Support\Facades\Hash;
 
 class ClothingShopSeeder extends Seeder
 {
+    // Chạy seeder tạo dữ liệu mẫu cho toàn bộ cửa hàng thời trang
     public function run(): void
     {
         $now = now();
 
-        // Users
+        // Tạo tài khoản mẫu (Admin và Khách hàng)
         DB::table('users')->updateOrInsert(
             ['email' => 'admin@example.com'],
             [
@@ -42,7 +43,7 @@ class ClothingShopSeeder extends Seeder
         );
         $customerId = DB::table('users')->where('email', 'customer@example.com')->value('id');
 
-        // Categories (2 cấp: cha -> con)
+        // Tạo danh mục sản phẩm (2 cấp: danh mục cha -> danh mục con)
         $parents = [
             ['name' => 'Thời trang nam', 'slug' => 'thoi-trang-nam', 'sort_order' => 1],
             ['name' => 'Thời trang nữ',  'slug' => 'thoi-trang-nu',  'sort_order' => 2],
@@ -91,7 +92,7 @@ class ClothingShopSeeder extends Seeder
         }
         $cat = DB::table('categories')->pluck('id', 'slug');
 
-        // Brands
+        // Tạo danh sách thương hiệu mẫu
         $brands = [
             ['name' => 'Nike',     'slug' => 'nike',     'logo' => 'brands/nike.png',     'description' => 'Thương hiệu thời trang và dụng cụ thể thao hàng đầu thế giới.', 'sort_order' => 1],
             ['name' => 'Adidas',   'slug' => 'adidas',   'logo' => 'brands/adidas.png',   'description' => 'Thương hiệu thời trang thể thao nổi tiếng đến từ Đức.',            'sort_order' => 2],
@@ -117,7 +118,7 @@ class ClothingShopSeeder extends Seeder
             );
         }
 
-        // Products
+        // Tạo sản phẩm mẫu kèm ảnh và biến thể tồn kho
         $products = [
             ['category_id' => $cat['ao-thun-nam'],   'name' => 'Áo thun basic cotton',   'slug' => 'ao-thun-basic-cotton',   'sku' => 'AT001', 'price' => 199000, 'sale_price' => 159000, 'is_featured' => true],
             ['category_id' => $cat['ao-so-mi-nam'],  'name' => 'Áo sơ mi trắng công sở', 'slug' => 'ao-so-mi-trang-cong-so', 'sku' => 'SM001', 'price' => 349000, 'sale_price' => null,   'is_featured' => true],
@@ -146,7 +147,7 @@ class ClothingShopSeeder extends Seeder
             );
             $id = DB::table('products')->where('slug', $p['slug'])->value('id');
 
-            // Product images
+            // Tạo ảnh phụ cho sản phẩm (ảnh đầu tiên là ảnh chính)
             for ($i = 1; $i <= 2; $i++) {
                 $imagePath = "products/{$p['slug']}-{$i}.jpg";
                 DB::table('product_images')->updateOrInsert(
@@ -160,7 +161,7 @@ class ClothingShopSeeder extends Seeder
                 );
             }
 
-            // Variants + stocks
+            // Tạo biến thể theo size/màu sắc và số lượng tồn kho ban đầu
             foreach (['S', 'M', 'L', 'XL'] as $size) {
                 foreach (['Đen', 'Trắng'] as $color) {
                     $variantSku = $p['sku'] . '-' . $size . '-' . ($color === 'Đen' ? 'BK' : 'WH');
@@ -189,7 +190,7 @@ class ClothingShopSeeder extends Seeder
             }
         }
 
-        // Posts
+        // Tạo bài viết tin tức mẫu
         $posts = [
             [
                 'user_id'      => $adminId,
@@ -217,7 +218,7 @@ class ClothingShopSeeder extends Seeder
             );
         }
 
-        // Pages
+        // Tạo các trang tĩnh mẫu (Giới thiệu, Chính sách...)
         $pages = [
             ['title' => 'Giới thiệu',            'slug' => 'gioi-thieu',            'content' => 'Nội dung trang giới thiệu cửa hàng.'],
             ['title' => 'Chính sách đổi trả',    'slug' => 'chinh-sach-doi-tra',    'content' => 'Đổi trả trong vòng 7 ngày.'],
@@ -230,7 +231,7 @@ class ClothingShopSeeder extends Seeder
             );
         }
 
-        // Contacts
+        // Tạo liên hệ mẫu từ khách hàng
         if (! DB::table('contacts')->where('email', 'vana@example.com')->where('subject', 'Hỏi về size áo')->exists()) {
             DB::table('contacts')->insert([
                 'name'       => 'Nguyễn Văn A',
@@ -244,7 +245,7 @@ class ClothingShopSeeder extends Seeder
             ]);
         }
 
-        // Order mẫu
+        // Tạo đơn hàng mẫu kèm chi tiết đơn hàng
         $orderCode = 'DH' . $now->format('Ymd') . '001';
         if (! DB::table('orders')->where('order_code', $orderCode)->exists()) {
             $variant = DB::table('product_variants')->first();

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Thêm cột deleted_at hỗ trợ xóa mềm cho bảng brands và products
     public function up(): void
     {
         Schema::table('brands', function (Blueprint $table) {
@@ -21,6 +22,7 @@ return new class extends Migration
         });
     }
 
+    // Xóa cột deleted_at khỏi bảng brands và products khi rollback
     public function down(): void
     {
         Schema::table('brands', function (Blueprint $table) {

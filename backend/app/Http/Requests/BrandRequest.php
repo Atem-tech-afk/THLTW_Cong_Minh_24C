@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 
 class BrandRequest extends FormRequest
 {
+    // Cho phép mọi request đi qua bước này (quyền admin do middleware kiểm tra)
     public function authorize(): bool
     {
         return true; // quyền admin do middleware kiểm tra
@@ -22,6 +23,7 @@ class BrandRequest extends FormRequest
         ]);
     }
 
+    // Quy tắc kiểm tra dữ liệu đầu vào khi thêm hoặc cập nhật thương hiệu
     public function rules(): array
     {
         // Khi sửa: route có {brand} lấy id để bỏ qua chính nó

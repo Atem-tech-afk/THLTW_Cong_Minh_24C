@@ -11,12 +11,11 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Khởi tạo dữ liệu mẫu cho cơ sở dữ liệu.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        // Tạo tài khoản test mặc định nếu chưa tồn tại
         if (! User::where('email', 'test@example.com')->exists()) {
             User::factory()->create([
                 'name' => 'Test User',
@@ -24,6 +23,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // Gọi seeder dữ liệu cửa hàng quần áo
         $this->call(ClothingShopSeeder::class);
     }
 }

@@ -8,22 +8,26 @@ use Illuminate\Validation\Rule;
 
 class CategoryRequest extends FormRequest
 {
+    // Cho phép mọi request đi qua bước này (quyền admin do middleware kiểm tra)
     public function authorize(): bool
     {
-        return true; //quyen admin do middware ktra
+        return true;
     }
-    //Chay truoc rules(): chuan hoa slug
-    //Co gui slug thi chuan hoa slug, khong co thi tao slug tu name 
+
+    // Chạy trước rules(): chuẩn hóa slug
+    // Có gửi slug thì chuẩn hóa slug, không có thì tạo slug từ name
     protected function prepareForValidation(): void
     {
         $this->merge([
             'slug' => Str::slug($this->input('slug') ?: (string) $this->input('name')),
         ]);
     }
+
+    // Quy tắc kiểm tra dữ liệu đầu vào khi thêm hoặc cập nhật danh mục
     public function rules(): array
     {
-        //Khi sua: route co {category} lay id de bo qua chinh no
-        //Khi them: route khong co {category} => $id = null
+        // Khi sửa: route có {category} thì lấy id để bỏ qua chính nó khi kiểm tra unique/parent_id
+        // Khi thêm: route không có {category} => $id = null
         $id = $this->route('category')?->id;
         return [
             'parent_id' => ['nullable', 'integer', 'exists:categories,id', Rule::notIn([$id])],
@@ -35,8 +39,9 @@ class CategoryRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean']
         ];
     }
-    //Thong bao loi tieng viet}
-public function messages(): array
+
+    // Thông báo lỗi tiếng Việt
+    public function messages(): array
     {
         return [
             'parent_id.exists' => 'Danh mục cha không tồn tại.',

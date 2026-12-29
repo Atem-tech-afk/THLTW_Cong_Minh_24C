@@ -9,12 +9,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
+    // Kích hoạt xóa mềm (lưu thời gian xóa vào cột deleted_at)
     use SoftDeletes;
 
+    // Ép kiểu dữ liệu khi đọc từ cơ sở dữ liệu
     protected function casts(): array
     {
         return [
             'category_id' => 'integer',
+            'brand_id'    => 'integer',
             'price'       => 'float',
             'sale_price'  => 'float',
             'is_featured' => 'boolean',
@@ -22,8 +25,10 @@ class Product extends Model
         ];
     }
 
+    // Danh sách các cột cho phép gán hàng loạt (mass assignment)
     protected $fillable = [
         'category_id',
+        'brand_id',
         'name',
         'slug',
         'sku',
@@ -40,6 +45,12 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    // Quan hệ: sản phẩm thuộc về một thương hiệu
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
     }
 
     // Scope: Product::active() -> lọc is_active = 1

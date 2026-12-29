@@ -15,8 +15,10 @@ use Illuminate\Support\Facades\Schema;
 class ProductController extends Controller
 {
     // GET /api/admin/products?per_page=12&page=1&search=...&category_id=...&is_active=1&is_featured=1
+    // Lấy danh sách sản phẩm cho trang quản trị (hỗ trợ tìm kiếm, lọc theo danh mục/trạng thái/nổi bật và phân trang)
     public function index(Request $request): AnonymousResourceCollection
     {
+        // Giới hạn số bản ghi mỗi trang trong khoảng [1, 100], mặc định là 12
         $perPage = (int) $request->query('per_page', 12);
         if ($perPage < 1) {
             $perPage = 12;
@@ -28,6 +30,7 @@ class ProductController extends Controller
             ->with('category')
             ->orderByDesc('id');
 
+        // Lọc theo từ khóa (tìm trong tên, slug hoặc mã SKU)
         if ($request->filled('search')) {
             $search = trim((string) $request->query('search'));
             $query->where(function ($q) use ($search) {
@@ -37,14 +40,17 @@ class ProductController extends Controller
             });
         }
 
+        // Lọc theo danh mục sản phẩm
         if ($request->filled('category_id')) {
             $query->where('category_id', (int) $request->query('category_id'));
         }
 
+        // Lọc theo trạng thái kích hoạt (0 hoặc 1)
         if ($request->has('is_active') && $request->query('is_active') !== '') {
             $query->where('is_active', (int) $request->boolean('is_active'));
         }
 
+        // Lọc theo sản phẩm nổi bật
         if ($request->has('is_featured') && $request->query('is_featured') !== '') {
             $query->where('is_featured', $request->boolean('is_featured'));
         }
@@ -55,6 +61,7 @@ class ProductController extends Controller
     }
 
     // GET /api/admin/products/all
+    // Lấy toàn bộ sản phẩm (không phân trang)
     public function all(): AnonymousResourceCollection
     {
         $products = Product::query()
@@ -66,6 +73,7 @@ class ProductController extends Controller
     }
 
     // GET /api/admin/products/{product} (id hoặc slug)
+    // Xem chi tiết sản phẩm theo id hoặc slug
     public function show(string $identifier): ProductResource
     {
         $product = Product::query()
@@ -77,6 +85,7 @@ class ProductController extends Controller
     }
 
     // POST /api/admin/products
+    // Tạo mới sản phẩm sau khi đã qua kiểm tra dữ liệu của ProductRequest
     public function store(ProductRequest $request): JsonResponse
     {
         $product = Product::create($request->validated());
@@ -88,6 +97,7 @@ class ProductController extends Controller
     }
 
     // PUT/PATCH /api/admin/products/{product}
+    // Cập nhật thông tin sản phẩm
     public function update(ProductRequest $request, Product $product): ProductResource
     {
         $product->update($request->validated());
@@ -97,6 +107,7 @@ class ProductController extends Controller
     }
 
     // DELETE /api/admin/products/{product}
+    // Xóa mềm sản phẩm (chuyển vào thùng rác)
     public function destroy(Product $product): JsonResponse
     {
         // Không xóa sản phẩm nếu đã có trong chi tiết đơn hàng
@@ -110,6 +121,7 @@ class ProductController extends Controller
     }
 
     // GET /api/admin/products/trashed
+    // Lấy danh sách sản phẩm đã xóa mềm trong thùng rác
     public function trashed(Request $request): AnonymousResourceCollection
     {
         $perPage = (int) $request->query('per_page', 12);
@@ -129,6 +141,7 @@ class ProductController extends Controller
     }
 
     // POST /api/admin/products/{id}/restore
+    // Khôi phục sản phẩm từ thùng rác
     public function restore(int $id): ProductResource
     {
         $product = Product::onlyTrashed()->findOrFail($id);
@@ -139,10 +152,12 @@ class ProductController extends Controller
     }
 
     // DELETE /api/admin/products/{id}/force
+    // Xóa vĩnh viễn sản phẩm khỏi cơ sở dữ liệu
     public function forceDelete(int $id): JsonResponse
     {
         $product = Product::onlyTrashed()->findOrFail($id);
 
+        // Kiểm tra ràng buộc chi tiết đơn hàng trước khi xóa vĩnh viễn
         if (Schema::hasTable('order_details') && DB::table('order_details')->where('product_id', $product->id)->exists()) {
             return response()->json(['message' => 'Không thể xóa vĩnh viễn sản phẩm vì đã có đơn hàng liên quan.'], 422);
         }

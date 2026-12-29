@@ -8,9 +8,10 @@ use Illuminate\Validation\Rule;
 
 class ProductRequest extends FormRequest
 {
+    // Cho phép mọi request đi qua bước này (quyền admin do middleware kiểm tra)
     public function authorize(): bool
     {
-        return true; // quyền admin do middleware kiểm tra
+        return true;
     }
 
     // Chạy trước rules(): chuẩn hóa slug
@@ -22,6 +23,7 @@ class ProductRequest extends FormRequest
         ]);
     }
 
+    // Quy tắc kiểm tra dữ liệu đầu vào khi thêm hoặc cập nhật sản phẩm
     public function rules(): array
     {
         // Khi sửa: route có {product} lấy id để bỏ qua chính nó

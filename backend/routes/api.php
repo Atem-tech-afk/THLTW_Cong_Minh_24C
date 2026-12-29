@@ -2,45 +2,77 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 
+// Route lấy thông tin người dùng hiện tại (yêu cầu xác thực Sanctum)
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
 // Mọi route trong file này tự có tiền tố /api
+// --- API công khai cho Danh mục ---
 Route::get('/categories/all', [CategoryController::class, 'all']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{identifier}', [CategoryController::class, 'show']);
 
+// --- API công khai cho Thương hiệu ---
 Route::get('/brands/all', [BrandController::class, 'all']);
 Route::get('/brands', [BrandController::class, 'index']);
 Route::get('/brands/{identifier}', [BrandController::class, 'show']);
 
+// --- API công khai cho Sản phẩm ---
 Route::get('/products/all', [ProductController::class, 'all']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{identifier}', [ProductController::class, 'show']);
-//Admin
+
+// --- API Xác thực & Tài khoản Thành viên (/api/auth) ---
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
+    Route::middleware(['auth:sanctum', 'user.type:customer'])->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::put('/me', [AuthController::class, 'updateProfile']);
+        Route::patch('/me', [AuthController::class, 'updateProfile']);
+        Route::post('/password/otp', [AuthController::class, 'sendPasswordOtp']);
+        Route::put('/password', [AuthController::class, 'changePassword']);
+    });
+});
+
+// --- Nhóm API Quản trị (tiền tố /api/admin) ---
 Route::prefix('admin')->group(function () {
-    Route::get('categories/trashed', [AdminCategoryController::class, 'trashed']);
-    Route::post('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
-    Route::delete('categories/{id}/force', [AdminCategoryController::class, 'forceDelete']);
-    Route::apiResource('categories', AdminCategoryController::class);
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
 
+    Route::middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
+        // Tài khoản quản trị
+        Route::post('/logout', [AdminAuthController::class, 'logout']);
+        Route::get('/me', [AdminAuthController::class, 'me']);
+        Route::post('/register', [AdminAuthController::class, 'register']);
 
-    Route::get('brands/trashed', [AdminBrandController::class, 'trashed']);
-    Route::post('brands/{id}/restore', [AdminBrandController::class, 'restore']);
-    Route::delete('brands/{id}/force', [AdminBrandController::class, 'forceDelete']);
-    Route::apiResource('brands', AdminBrandController::class);
+        // Quản lý danh mục (thùng rác, khôi phục, xóa vĩnh viễn và CRUD)
+        Route::get('categories/trashed', [AdminCategoryController::class, 'trashed']);
+        Route::post('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
+        Route::delete('categories/{id}/force', [AdminCategoryController::class, 'forceDelete']);
+        Route::apiResource('categories', AdminCategoryController::class);
 
-    
-    Route::get('products/trashed', [AdminProductController::class, 'trashed']);
-    Route::post('products/{id}/restore', [AdminProductController::class, 'restore']);
-    Route::delete('products/{id}/force', [AdminProductController::class, 'forceDelete']);
-    Route::apiResource('products', AdminProductController::class);
+        // Quản lý thương hiệu (thùng rác, khôi phục, xóa vĩnh viễn và CRUD)
+        Route::get('brands/trashed', [AdminBrandController::class, 'trashed']);
+        Route::post('brands/{id}/restore', [AdminBrandController::class, 'restore']);
+        Route::delete('brands/{id}/force', [AdminBrandController::class, 'forceDelete']);
+        Route::apiResource('brands', AdminBrandController::class);
+
+        // Quản lý sản phẩm (thùng rác, khôi phục, xóa vĩnh viễn và CRUD)
+        Route::get('products/trashed', [AdminProductController::class, 'trashed']);
+        Route::post('products/{id}/restore', [AdminProductController::class, 'restore']);
+        Route::delete('products/{id}/force', [AdminProductController::class, 'forceDelete']);
+        Route::apiResource('products', AdminProductController::class);
+    });
 });

@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class BrandResource extends JsonResource
 {
+    // Chuyển đổi dữ liệu Brand thành mảng JSON trả về cho API
     public function toArray(Request $request): array
     {
         return [
