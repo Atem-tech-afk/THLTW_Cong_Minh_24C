@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -112,5 +113,44 @@ class Order extends Model
         $next = $last ? (int) substr($last, -4) + 1 : 1;
 
         return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Đổi trạng thái đơn hàng + ghi lịch sử.
+     * Hủy đơn sẽ hoàn tồn kho (stocks) và hoàn lượt dùng mã khuyến mãi.
+     * Hoàn tất đơn COD sẽ tự động đánh dấu đã thanh toán.
+     */
+    public function changeStatus(string $status, ?string $note = null, ?int $adminId = null): void
+    {
+        DB::transaction(function () use ($status, $note, $adminId) {
+            if ($status === self::CANCELLED) {
+                $this->loadMissing('details');
+                foreach ($this->details as $detail) {
+                    if ($detail->product_variant_id) {
+                        Stock::where('product_variant_id', $detail->product_variant_id)
+                            ->increment('quantity', $detail->quantity);
+                    }
+                }
+
+                if ($this->promotion_id) {
+                    Promotion::whereKey($this->promotion_id)
+                        ->where('used_count', '>', 0)
+                        ->decrement('used_count');
+                }
+            }
+
+            $data = ['status' => $status];
+            if ($status === self::COMPLETED && $this->payment_method === 'cod') {
+                $data['payment_status'] = 'paid';
+            }
+
+            $this->update($data);
+
+            $this->histories()->create([
+                'status' => $status,
+                'note' => $note,
+                'changed_by' => $adminId,
+            ]);
+        });
     }
 }

@@ -6,11 +6,13 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Admin\PromotionController as AdminPromotionController;
 
@@ -62,6 +64,13 @@ Route::middleware(['auth:sanctum', 'user.type:customer'])->group(function () {
     });
 
     Route::post('/promotions/check', [PromotionController::class, 'check']);
+
+    Route::prefix('orders')->group(function () {
+        Route::get('/', [OrderController::class, 'index']);
+        Route::post('/', [OrderController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('/{orderCode}', [OrderController::class, 'show']);
+        Route::patch('/{orderCode}/cancel', [OrderController::class, 'cancel']);
+    });
 });
 
 // --- Nhóm API Quản trị (tiền tố /api/admin) ---
@@ -94,5 +103,11 @@ Route::prefix('admin')->group(function () {
 
         // Quản lý mã khuyến mãi
         Route::apiResource('promotions', AdminPromotionController::class);
+
+        // Quản lý đơn hàng / hóa đơn
+        Route::get('orders', [AdminOrderController::class, 'index']);
+        Route::get('orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order');
+        Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->whereNumber('order');
+        Route::patch('orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->whereNumber('order');
     });
 });
