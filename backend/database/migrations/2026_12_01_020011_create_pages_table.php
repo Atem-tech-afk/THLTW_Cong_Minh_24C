@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+   // Tạo bảng trang tĩnh như Giới thiệu, Chính sách... (pages)
    public function up(): void
 {
     Schema::create('pages', function (Blueprint $table) {
@@ -13,11 +14,12 @@ return new class extends Migration
         $table->string('title');
         $table->string('slug')->unique();
         $table->longText('content')->nullable();
-        $table->boolean('is_active')->default(true);
+        $table->boolean('is_active')->default(true); // Trạng thái hiển thị
         $table->timestamps();
     });
 }
 
+// Xóa bảng pages khi rollback
 public function down(): void
 {
     Schema::dropIfExists('pages');

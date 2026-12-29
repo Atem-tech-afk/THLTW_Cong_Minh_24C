@@ -6,21 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Tạo bảng danh mục sản phẩm (categories)
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('parent_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignId('parent_id')->nullable()->constrained('categories')->nullOnDelete(); // Danh mục cha (null nếu là danh mục gốc)
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('image')->nullable();
             $table->text('description')->nullable();
-            $table->unsignedInteger('sort_order')->default(0);
-            $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0); // Thứ tự hiển thị
+            $table->boolean('is_active')->default(true);      // Trạng thái kích hoạt
             $table->timestamps();
         });
     }
 
+    // Xóa bảng categories khi rollback
     public function down(): void
     {
         Schema::dropIfExists('categories');

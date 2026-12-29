@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Thêm cột deleted_at hỗ trợ xóa mềm cho bảng categories
     public function up(): void
     {
         Schema::table('categories', function (Blueprint $table) {
@@ -15,6 +16,7 @@ return new class extends Migration
         });
     }
 
+    // Xóa cột deleted_at khỏi bảng categories khi rollback
     public function down(): void
     {
         Schema::table('categories', function (Blueprint $table) {

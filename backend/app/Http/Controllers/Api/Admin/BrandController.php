@@ -15,8 +15,10 @@ use Illuminate\Support\Facades\Schema;
 class BrandController extends Controller
 {
     // GET /api/admin/brands?per_page=12&page=1&search=...&is_active=1
+    // Lấy danh sách thương hiệu cho trang quản trị (hỗ trợ tìm kiếm, lọc trạng thái và phân trang)
     public function index(Request $request): AnonymousResourceCollection
     {
+        // Giới hạn số bản ghi mỗi trang trong khoảng [1, 100], mặc định là 12
         $perPage = (int) $request->query('per_page', 12);
         if ($perPage < 1) {
             $perPage = 12;
@@ -28,6 +30,7 @@ class BrandController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id');
 
+        // Lọc theo từ khóa (tìm trong tên hoặc slug)
         if ($request->filled('search')) {
             $search = trim((string) $request->query('search'));
             $query->where(function ($q) use ($search) {
@@ -36,6 +39,7 @@ class BrandController extends Controller
             });
         }
 
+        // Lọc theo trạng thái kích hoạt (0 hoặc 1)
         if ($request->has('is_active') && $request->query('is_active') !== '') {
             $query->where('is_active', (int) $request->boolean('is_active'));
         }
@@ -46,6 +50,7 @@ class BrandController extends Controller
     }
 
     // GET /api/admin/brands/all
+    // Lấy toàn bộ thương hiệu (không phân trang) phục vụ dropdown/select ở admin
     public function all(): AnonymousResourceCollection
     {
         $brands = Brand::query()
@@ -57,6 +62,7 @@ class BrandController extends Controller
     }
 
     // GET /api/admin/brands/{brand} (id hoặc slug)
+    // Xem chi tiết thương hiệu theo id hoặc slug
     public function show(string $identifier): BrandResource
     {
         $brand = Brand::query()
@@ -67,6 +73,7 @@ class BrandController extends Controller
     }
 
     // POST /api/admin/brands
+    // Tạo mới thương hiệu sau khi đã qua kiểm tra dữ liệu của BrandRequest
     public function store(BrandRequest $request): JsonResponse
     {
         $brand = Brand::create($request->validated());
@@ -78,6 +85,7 @@ class BrandController extends Controller
     }
 
     // PUT/PATCH /api/admin/brands/{brand}
+    // Cập nhật thông tin thương hiệu
     public function update(BrandRequest $request, Brand $brand): BrandResource
     {
         $brand->update($request->validated());
@@ -87,9 +95,10 @@ class BrandController extends Controller
     }
 
     // DELETE /api/admin/brands/{brand}
+    // Xóa mềm thương hiệu (chuyển vào thùng rác)
     public function destroy(Brand $brand): JsonResponse
     {
-        // Không xóa thương hiệu nếu có sản phẩm liên quan
+        // Không xóa thương hiệu nếu vẫn còn sản phẩm liên quan
         if (Schema::hasColumn('products', 'brand_id') && DB::table('products')->where('brand_id', $brand->id)->exists()) {
             return response()->json(['message' => 'Không thể xóa thương hiệu vì nó có sản phẩm liên quan.'], 422);
         }
@@ -100,6 +109,7 @@ class BrandController extends Controller
     }
 
     // GET /api/admin/brands/trashed
+    // Lấy danh sách thương hiệu đã xóa mềm trong thùng rác
     public function trashed(Request $request): AnonymousResourceCollection
     {
         $perPage = (int) $request->query('per_page', 12);
@@ -118,6 +128,7 @@ class BrandController extends Controller
     }
 
     // POST /api/admin/brands/{id}/restore
+    // Khôi phục thương hiệu từ thùng rác
     public function restore(int $id): BrandResource
     {
         $brand = Brand::onlyTrashed()->findOrFail($id);
@@ -128,10 +139,12 @@ class BrandController extends Controller
     }
 
     // DELETE /api/admin/brands/{id}/force
+    // Xóa vĩnh viễn thương hiệu khỏi cơ sở dữ liệu
     public function forceDelete(int $id): JsonResponse
     {
         $brand = Brand::onlyTrashed()->findOrFail($id);
 
+        // Kiểm tra ràng buộc sản phẩm trước khi xóa vĩnh viễn
         if (Schema::hasColumn('products', 'brand_id') && DB::table('products')->where('brand_id', $brand->id)->exists()) {
             return response()->json(['message' => 'Không thể xóa vĩnh viễn thương hiệu vì nó có sản phẩm liên quan.'], 422);
         }

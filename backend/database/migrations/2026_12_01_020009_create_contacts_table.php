@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Tạo bảng liên hệ từ khách hàng (contacts)
     public function up(): void
 {
     Schema::create('contacts', function (Blueprint $table) {
@@ -15,11 +16,12 @@ return new class extends Migration
         $table->string('phone', 20)->nullable();
         $table->string('subject')->nullable();
         $table->text('message');
-        $table->boolean('is_read')->default(false);
+        $table->boolean('is_read')->default(false); // Trạng thái đã đọc hay chưa
         $table->timestamps();
     });
 }
 
+// Xóa bảng contacts khi rollback
 public function down(): void
 {
     Schema::dropIfExists('contacts');
