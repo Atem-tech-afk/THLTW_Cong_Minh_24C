@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -53,6 +54,12 @@ class Product extends Model
         return $this->belongsTo(Brand::class);
     }
 
+    // Quan hệ: sản phẩm có nhiều biến thể (size/màu)
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
     // Scope: Product::active() -> lọc is_active = 1
     public function scopeActive(Builder $query): void
     {
@@ -63,5 +70,11 @@ class Product extends Model
     public function scopeFeatured(Builder $query): void
     {
         $query->where('is_featured', true);
+    }
+
+    // Giá bán thực tế: ưu tiên giá khuyến mãi (sale_price) nếu có
+    public function finalPrice(): float
+    {
+        return (float) ($this->sale_price ?? $this->price);
     }
 }

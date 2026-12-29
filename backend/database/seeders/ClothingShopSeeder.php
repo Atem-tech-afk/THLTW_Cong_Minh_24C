@@ -281,5 +281,56 @@ class ClothingShopSeeder extends Seeder
                 'updated_at'         => $now,
             ]);
         }
+
+        // Tạo mã khuyến mãi mẫu (promotions)
+        $promotions = [
+            [
+                'code'            => 'GIAM10',
+                'name'            => 'Giảm 10% tối đa 50.000đ',
+                'discount_type'   => 'percent',
+                'discount_value'  => 10,
+                'min_order_value' => 100000,
+                'max_discount'    => 50000,
+                'quantity'        => 100,
+                'used_count'      => 0,
+                'start_date'      => $now->copy()->subDay(),
+                'end_date'        => $now->copy()->addMonths(3),
+                'is_active'       => true,
+            ],
+            [
+                'code'            => 'GIAM30K',
+                'name'            => 'Giảm thẳng 30.000đ cho đơn từ 200.000đ',
+                'discount_type'   => 'fixed',
+                'discount_value'  => 30000,
+                'min_order_value' => 200000,
+                'max_discount'    => null,
+                'quantity'        => 50,
+                'used_count'      => 0,
+                'start_date'      => $now->copy()->subDay(),
+                'end_date'        => $now->copy()->addMonths(3),
+                'is_active'       => true,
+            ],
+        ];
+        foreach ($promotions as $promo) {
+            DB::table('promotions')->updateOrInsert(
+                ['code' => $promo['code']],
+                $promo + ['created_at' => $now, 'updated_at' => $now]
+            );
+        }
+
+        // Tạo giỏ hàng mẫu cho khách hàng (customer@example.com) nếu giỏ đang trống
+        if ($customerId && ! DB::table('carts')->where('user_id', $customerId)->exists()) {
+            $sampleVariants = DB::table('product_variants')->where('is_active', true)->limit(2)->get();
+            foreach ($sampleVariants as $index => $sampleVariant) {
+                DB::table('carts')->insert([
+                    'user_id'            => $customerId,
+                    'session_id'         => null,
+                    'product_variant_id' => $sampleVariant->id,
+                    'quantity'           => $index === 0 ? 2 : 1,
+                    'created_at'         => $now,
+                    'updated_at'         => $now,
+                ]);
+            }
+        }
     }
 }

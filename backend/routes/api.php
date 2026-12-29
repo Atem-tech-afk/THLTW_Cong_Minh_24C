@@ -4,12 +4,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\PromotionController as AdminPromotionController;
 
 // Route lấy thông tin người dùng hiện tại (yêu cầu xác thực Sanctum)
 Route::get('/user', function (Request $request) {
@@ -47,6 +50,20 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+// --- API Giỏ hàng & Kiểm tra mã khuyến mãi (Thành viên) ---
+Route::middleware(['auth:sanctum', 'user.type:customer'])->group(function () {
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'index']);
+        Route::delete('/', [CartController::class, 'clear']);
+        Route::post('/items', [CartController::class, 'store']);
+        Route::put('/items/{id}', [CartController::class, 'update'])->whereNumber('id');
+        Route::delete('/items/{id}', [CartController::class, 'destroy'])->whereNumber('id');
+        Route::delete('/items', [CartController::class, 'destroyMany']);
+    });
+
+    Route::post('/promotions/check', [PromotionController::class, 'check']);
+});
+
 // --- Nhóm API Quản trị (tiền tố /api/admin) ---
 Route::prefix('admin')->group(function () {
     Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
@@ -74,5 +91,8 @@ Route::prefix('admin')->group(function () {
         Route::post('products/{id}/restore', [AdminProductController::class, 'restore']);
         Route::delete('products/{id}/force', [AdminProductController::class, 'forceDelete']);
         Route::apiResource('products', AdminProductController::class);
+
+        // Quản lý mã khuyến mãi
+        Route::apiResource('promotions', AdminPromotionController::class);
     });
 });

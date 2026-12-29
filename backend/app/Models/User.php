@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -38,5 +39,17 @@ class User extends Authenticatable
             'password'          => 'hashed',
             'is_active'         => 'boolean',
         ];
+    }
+
+    // Quan hệ: các dòng sản phẩm trong giỏ hàng của người dùng
+    public function carts(): HasMany
+    {
+        return $this->hasMany(Cart::class);
+    }
+
+    // Quan hệ: các đơn hàng của người dùng
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 }
